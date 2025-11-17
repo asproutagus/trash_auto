@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <motordriver.h>
 #define DEBUG true
-uint8_t thresh = 7;
+uint8_t thresh = 6;
 #define NSAMPLES 30
 HBridgePinSet pinset;
 HBridgeMotor motor;  
@@ -87,7 +87,8 @@ void runLid(bool open, bool debug){
     motor.reverse();
   }
 
-  while(iSenseAvg < thresh){
+  int timeout = 0;
+  while(iSenseAvg < thresh && timeout < 1000){
     //togle LED
     if(LEDOn % 20 == 0){
       digitalWrite(LEDpin,true);
@@ -107,6 +108,7 @@ void runLid(bool open, bool debug){
       Serial.println(iSenseAvg);
     #endif
     delay(10);
+    timeout++;
   }
   motor.brake();
   digitalWrite(redLED,false);
