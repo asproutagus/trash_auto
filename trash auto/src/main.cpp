@@ -8,8 +8,8 @@ HBridgeMotor motor;
 const int isensePin = A0;
 const int openPin = 1;
 const int closePin = 0;
-const int greenLED = 7;
-const int redLED = 8;
+const int greenLED = 8;
+const int redLED = 7;
 void calibrateLid();
 void runLid(bool open, bool debug = false);
 
@@ -53,6 +53,37 @@ void loop() {
     openFlag = false;
     runLid(true);
     interrupts();
+
+    unsigned long starttime = millis();
+    unsigned long currenttime = starttime;
+    unsigned long lightstart = currenttime;
+    unsigned long lightinterval = 500;
+    unsigned long interval = 5000;
+
+    while (currenttime-starttime<interval){
+      if(openFlag){
+        interval+=5000;
+        digitalWrite(greenLED, true);
+        lightstart = millis();
+        openFlag = false;
+      }      
+      if(currenttime-lightstart < lightinterval){
+        currenttime = millis();
+      }
+      else{
+        digitalWrite(greenLED, false);
+      }
+      if(closeFlag){
+        break;
+      }
+      currenttime=millis();
+    }
+    runLid(false);
+    //while less than x seconds have passed
+      //wait a little bit
+      //if the open flag was set true again, 
+      //add 5 seconds to x
+    //close lid
   }
   else if(closeFlag){
     noInterrupts();
@@ -89,7 +120,7 @@ void runLid(bool open, bool debug){
 
   int timeout = 0;
   while(iSenseAvg < thresh && timeout < 1000){
-    //togle LED
+    //toggle LED
     if(LEDOn % 20 == 0){
       digitalWrite(LEDpin,true);
     }
@@ -113,7 +144,6 @@ void runLid(bool open, bool debug){
   motor.brake();
   digitalWrite(redLED,false);
   digitalWrite(greenLED,false);
-  // delay(1500);
   // motor.stop();
 }
 
